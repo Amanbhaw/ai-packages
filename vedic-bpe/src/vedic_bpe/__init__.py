@@ -57,7 +57,10 @@ def pack(json_text: str) -> str:
 def unpack(packed: str):
     lines = packed.split(_NL)
     if len(lines) < 2 or _SEP not in lines[0]:
-        return json.loads(packed)
+        try:
+            return json.loads(packed)
+        except (json.JSONDecodeError, ValueError):
+            return packed  # not packed format and not JSON -> pass through unchanged
     keys, nik = [], {}
     for h in lines[0].split(_SEP):
         m = re.match(r"^(.*?)=(\[.*\])$", h)
