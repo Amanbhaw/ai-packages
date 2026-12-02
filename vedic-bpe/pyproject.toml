@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vedic-bpe"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lossless LLM token reducer for repetitive structured JSON (zero-dependency, tiktoken-measured)."
 readme = "README.md"
 requires-python = ">=3.8"
