@@ -5,7 +5,7 @@ Three small, real, tested open-core packages you can publish to npm and PyPI for
 (Merchant-of-Record → USD to an Indian bank, no company/GST needed).
 
 Each package has: **working code**, **real passing tests** (npm + PyPI), a **cross-language
-test fixture** proving the JS and Python builds produce identical output, a README, and MIT LICENSE.
+test fixture** proving the JS and Python builds produce identical output, a README, and a dual license (AGPL-3.0 + commercial).
 
 | package | what it does | why someone pays |
 |---|---|---|
