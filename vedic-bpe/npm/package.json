@@ -1,6 +1,6 @@
 {
   "name": "vedic-bpe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lossless LLM token reducer for repetitive structured JSON (zero-dependency).",
   "main": "src/index.js",
   "scripts": { "test": "node test/test.js" },
