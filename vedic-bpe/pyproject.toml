@@ -8,7 +8,7 @@ version = "0.1.1"
 description = "Lossless LLM token reducer for repetitive structured JSON (zero-dependency, tiktoken-measured)."
 readme = "README.md"
 requires-python = ">=3.8"
-license = {text = "MIT"}
+license = {text = "AGPL-3.0-or-later"}
 authors = [{name = "Aman Bhawsar"}]
 keywords = ["llm", "tokens", "tiktoken", "json", "compression", "prompt", "rag", "lossless"]
 dependencies = []

@@ -6,6 +6,6 @@
   "scripts": { "test": "node test/test.js" },
   "keywords": ["llm","tokens","tiktoken","json","compression","prompt","rag","lossless"],
   "author": "Aman Bhawsar",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "repository": { "type": "git", "url": "https://github.com/Amanbhaw/ai-packages" }
 }
