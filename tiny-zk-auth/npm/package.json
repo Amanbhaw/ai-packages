@@ -1,6 +1,6 @@
 {
   "name": "tiny-zk-auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tiny zero-dependency auth + commitment toolkit: Mersenne-31 cross-platform fingerprint, HMAC-SHA256 device challenge-response, and Merkle membership proofs. Runs identically in browser, Node, Python and a $1 MCU.",
   "main": "src/index.js",
   "files": ["src/"],

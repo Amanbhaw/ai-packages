@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/ai_audit_receipt.egg-info/PKG-INFO
+src/ai_audit_receipt.egg-info/SOURCES.txt
+src/ai_audit_receipt.egg-info/dependency_links.txt
+src/ai_audit_receipt.egg-info/top_level.txt
+src/ai_receipt/__init__.py
+tests/test_receipt.py

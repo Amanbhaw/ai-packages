@@ -1,3 +1,4 @@
+README.md
 pyproject.toml
 src/tiny_zk_auth/__init__.py
 src/tiny_zk_auth.egg-info/PKG-INFO

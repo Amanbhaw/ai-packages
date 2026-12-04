@@ -1,0 +1,9 @@
+LICENSE
+README.md
+pyproject.toml
+src/vedic_bpe/__init__.py
+src/vedic_bpe.egg-info/PKG-INFO
+src/vedic_bpe.egg-info/SOURCES.txt
+src/vedic_bpe.egg-info/dependency_links.txt
+src/vedic_bpe.egg-info/top_level.txt
+tests/test_vedic_bpe.py
