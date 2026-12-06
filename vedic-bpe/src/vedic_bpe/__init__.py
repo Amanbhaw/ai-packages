@@ -8,9 +8,12 @@ lossless, type-preserving, and MEASURED against real tiktoken:
   - Nikhilam/Brahmagupta    : base-anchor delta coding for string ID columns
                               (SUP-101, SUP-102 -> base SUP-100 + delta 1,2).
 Zero deps. Bit-exact round-trip (types preserved). 0% token-inflation guarantee.
-HONEST SCOPE: arrays of flat JSON objects with shared keys and scalar values
-(support tickets, RAG rows, logs). NOT arbitrary prose. Values must not contain
-'|' or newline (kept simple on purpose).
+HONEST SCOPE: arrays of flat JSON objects with scalar values (support tickets,
+RAG rows, logs, leads). Rows need NOT share the same shape: a row may carry extra
+fields or be missing some and still compresses losslessly. A missing field is
+encoded as ABSENT and a present null stays null, so the two never collide and an
+odd field is preserved, never dropped. NOT arbitrary prose. Values that would
+clash with the '|'/newline separators make it return the input unchanged (lossless).
 """
 import json, re
 
@@ -23,18 +26,25 @@ def pack(json_text: str) -> str:
         return json_text
     if not (isinstance(data, list) and len(data) >= 2 and all(isinstance(r, dict) for r in data)):
         return json_text
-    keys = list(data[0].keys())
-    if not keys or any(list(r.keys()) != keys for r in data):
+    # union of keys in first-seen order; rows need not share one shape
+    keys, seen = [], set()
+    for r in data:
+        for c in r.keys():
+            if c not in seen:
+                seen.add(c); keys.append(c)
+    if not keys:
         return json_text
     def lit(v):
         s = json.dumps(v, ensure_ascii=False)
-        return None if (_SEP in s or _NL in s) else s
-    if any(lit(r[c]) is None for r in data for c in keys):
-        return json_text  # a value contains | or newline -> bail (stay lossless)
-    # Nikhilam: only STRING columns of form prefix+digits, shared prefix
+        # "" = ABSENT (key not in this row), "." = inherit-from-above: never emit a
+        # real value that collides with those, or with the separators.
+        return None if (_SEP in s or _NL in s or s == "" or s == ".") else s
+    if any(lit(v) is None for r in data for v in r.values()):
+        return json_text  # a value clashes with a separator/sentinel -> bail (lossless)
+    # Nikhilam: STRING columns of form prefix+digits, shared prefix, present in EVERY row
     nik = {}
     for c in keys:
-        if not all(isinstance(r[c], str) for r in data):
+        if not all(c in r and isinstance(r[c], str) for r in data):
             continue
         ms = [re.match(r"^(.*?)(\d+)$", r[c]) for r in data]
         if all(ms) and len({m.group(1) for m in ms}) == 1 and all(str(int(m.group(2)))==m.group(2) for m in ms):
@@ -45,9 +55,11 @@ def pack(json_text: str) -> str:
     for r in data:
         cells = []
         for c in keys:
-            if c in nik:
+            if c not in r:
+                cells.append("")                       # ABSENT: key not in this row
+            elif c in nik:
                 pref, base = nik[c]; cells.append(str(int(r[c][len(pref):]) - base))
-            elif prev is not None and prev[c] == r[c] and type(prev[c]) == type(r[c]):
+            elif prev is not None and c in prev and prev[c] == r[c] and type(prev[c]) == type(r[c]):
                 cells.append(".")
             else:
                 cells.append(lit(r[c]))
@@ -75,6 +87,8 @@ def unpack(packed: str):
         for c, val in zip(keys, cells):
             if c in nik:
                 pref, base = nik[c]; row[c] = f"{pref}{base + int(val)}"
+            elif val == "":
+                continue                                # ABSENT: key not in this row
             elif val == ".":
                 row[c] = prev[c]
             else:
