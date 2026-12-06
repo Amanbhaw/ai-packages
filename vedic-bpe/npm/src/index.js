@@ -10,16 +10,18 @@ function pack(jsonText) {
   try { data = JSON.parse(jsonText); } catch (e) { return jsonText; }
   if (!Array.isArray(data) || data.length < 2 ||
       !data.every(r => r && typeof r === 'object' && !Array.isArray(r))) return jsonText;
-  const keys = Object.keys(data[0]);
-  if (!keys.length || !data.every(r => {
-    const k = Object.keys(r); return k.length === keys.length && k.every((x, i) => x === keys[i]);
-  })) return jsonText;
-  const lit = v => { const s = JSON.stringify(v); return (s.includes(SEP) || s.includes(NL)) ? null : s; };
-  for (const r of data) for (const c of keys) if (lit(r[c]) === null) return jsonText;
+  // union of keys in first-seen order; rows need not share one shape
+  const keys = [], seen = new Set();
+  for (const r of data) for (const c of Object.keys(r)) if (!seen.has(c)) { seen.add(c); keys.push(c); }
+  if (!keys.length) return jsonText;
+  // '' = ABSENT (key not in this row), '.' = inherit-from-above: never emit a real
+  // value that collides with those or with the separators.
+  const lit = v => { const s = JSON.stringify(v); return (s.includes(SEP) || s.includes(NL) || s === '' || s === '.') ? null : s; };
+  for (const r of data) for (const c of Object.keys(r)) if (lit(r[c]) === null) return jsonText;
   // Nikhilam: string columns prefix+digits (no leading zeros), shared prefix
   const nik = {};
   for (const c of keys) {
-    if (!data.every(r => typeof r[c] === 'string')) continue;
+    if (!data.every(r => (c in r) && typeof r[c] === 'string')) continue;
     const ms = data.map(r => /^(.*?)(\d+)$/.exec(r[c]));
     if (ms.every(m => m) && new Set(ms.map(m => m[1])).size === 1 &&
         ms.every(m => String(parseInt(m[2], 10)) === m[2])) {
@@ -32,8 +34,9 @@ function pack(jsonText) {
   const out = [hdr]; let prev = null;
   for (const r of data) {
     const cells = keys.map(c => {
+      if (!(c in r)) return '';                 // ABSENT: key not in this row
       if (c in nik) return String(parseInt(r[c].slice(nik[c][0].length), 10) - nik[c][1]);
-      if (prev && prev[c] === r[c] && typeof prev[c] === typeof r[c]) return '.';
+      if (prev && (c in prev) && prev[c] === r[c] && typeof prev[c] === typeof r[c]) return '.';
       return lit(r[c]);
     });
     out.push(cells.join(SEP)); prev = r;
@@ -56,6 +59,7 @@ function unpack(packed) {
     keys.forEach((c, j) => {
       const val = cells[j];
       if (c in nik) row[c] = nik[c][0] + (nik[c][1] + parseInt(val, 10));
+      else if (val === '') return;              // ABSENT: key not in this row
       else if (val === '.') row[c] = prev[c];
       else row[c] = JSON.parse(val);
     });
